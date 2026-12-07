@@ -1,0 +1,86 @@
+# CI/CD pipeline
+#   CI: on every push / pull request to main -> lint, unit tests (frontend + backend), build,
+#       then Cypress E2E tests (with video).
+#   CD: Render watches main and deploys only after these checks pass (see render.yaml).
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  unit-tests:
+    name: Lint, unit tests and build
+    runs-on: ubuntu-latest
+    env:
+      CYPRESS_INSTALL_BINARY: 0 # not needed for unit tests
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Backend - install and test
+        run: |
+          npm ci
+          npm test
+
+      - name: Frontend - install, lint, test and build
+        working-directory: client
+        run: |
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+
+  e2e-tests:
+    name: Cypress E2E tests
+    needs: unit-tests
+    runs-on: ubuntu-latest
+
+    # Test-only settings (not your real admin login). Data is kept in memory for the run.
+    env:
+      PORT: 3000
+      DATA_FILE: memory
+      JWT_SECRET: ci-test-secret-not-used-in-production
+      ADMIN_NAME: CI Admin
+      ADMIN_EMAIL: ci.admin@example.com
+      ADMIN_PASSWORD: ci-admin-password
+      CYPRESS_BASE_URL: http://localhost:3000
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Install backend packages
+        run: npm ci
+
+      - name: Build the React app, start the server, run Cypress
+        uses: cypress-io/github-action@v7
+        with:
+          working-directory: client
+          build: npm run build
+          start: npm run start:prod --prefix ..
+          wait-on: http://localhost:3000/api/health
+          browser: chrome
+
+      - name: Save the Cypress videos
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: cypress-videos
+          path: client/cypress/videos
+
+      - name: Save screenshots of failed tests
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: cypress-screenshots
+          path: client/cypress/screenshots

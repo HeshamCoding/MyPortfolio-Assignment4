@@ -449,7 +449,7 @@
 }
 
 .project-image p {
-  color: #64748b;
+  color: #94a3b8;
   font-size: 0.75rem;
   letter-spacing: 2px;
 }
@@ -1184,7 +1184,7 @@ button:disabled {
 
 .db-empty {
   margin-bottom: 20px;
-  color: #64748b;
+  color: #94a3b8;
 }
 
 .admin-toolbar {
@@ -1264,7 +1264,7 @@ button:disabled {
 .qualification-owner {
   margin-top: 15px;
   font-size: 0.8rem;
-  color: #64748b !important;
+  color: #94a3b8 !important;
 }
 
 /* ---------- Admin page ---------- */
@@ -1398,4 +1398,11 @@ button:disabled {
     padding: 7px 12px;
     font-size: 0.78rem;
   }
+}
+
+/* Shown for a moment while a page's code downloads (code splitting) */
+.page-loading {
+  min-height: calc(100vh - 80px);
+  padding: 80px 7%;
+  color: #94a3b8;
 }

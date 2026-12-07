@@ -7,16 +7,28 @@ import { fileURLToPath } from 'url'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 dotenv.config({ path: path.join(__dirname, '..', '..', '.env'), quiet: true })
 
+// Where the demo database (a JSON file) is saved.
+// DATA_FILE=memory keeps everything in memory only (used by automated tests).
+const dataFile =
+    process.env.DATA_FILE === 'memory'
+        ? null
+        : process.env.DATA_FILE || path.join(__dirname, '..', 'data', 'portfolio.json')
+
 const config = {
     env: process.env.NODE_ENV || 'development',
     port: process.env.PORT || 3000,
-    mongoUri: process.env.MONGODB_URI,
     jwtSecret: process.env.JWT_SECRET,
+    dataFile,
+    admin: {
+        name: process.env.ADMIN_NAME || 'Admin',
+        email: (process.env.ADMIN_EMAIL || '').toLowerCase(),
+        password: process.env.ADMIN_PASSWORD || '',
+    },
 }
 
 // Stop early with a clear message if a required setting is missing
-if (!config.mongoUri || !config.jwtSecret) {
-    console.error('Missing MONGODB_URI or JWT_SECRET. Create a .env file (see .env.example).')
+if (!config.jwtSecret) {
+    console.error('Missing JWT_SECRET. Create a .env file (see .env.example).')
     process.exit(1)
 }
 

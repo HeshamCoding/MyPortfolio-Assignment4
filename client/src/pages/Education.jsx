@@ -9,7 +9,7 @@ import AdminToolbar from '../components/AdminToolbar'
 function Education() {
     const { isAdmin, token } = useAuth()
 
-    // Qualifications stored in MongoDB
+    // Qualifications stored in the database (via the API)
     const { items, loading, error, create, update, remove, removeAll } = useCrudList(
         qualificationApi,
         'qualification',

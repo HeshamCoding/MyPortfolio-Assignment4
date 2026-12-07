@@ -13,3 +13,10 @@ client/dist/
 # Logs and OS files
 *.log
 .DS_Store
+
+# Cypress output
+client/cypress/videos/
+client/cypress/screenshots/
+
+# Demo database file (created when the server runs)
+server/data/

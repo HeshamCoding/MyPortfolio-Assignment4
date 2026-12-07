@@ -19,6 +19,6 @@ router
     .delete(authCtrl.requireSignin, authCtrl.requireAdmin, qualificationCtrl.remove)
 
 // Load the qualification whenever :qualificationId is in the URL
-router.param('qualificationId', qualificationCtrl.qualificationByID)
+router.param('qualificationId', qualificationCtrl.byID)
 
 export default router

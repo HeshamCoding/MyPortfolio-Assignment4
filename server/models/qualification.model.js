@@ -1,38 +1,14 @@
-import mongoose from 'mongoose'
+import { createModel } from '../db/model.js'
+import { emailRule } from '../db/schema.js'
 
-// Education entries are stored in the "qualifications" collection (as allowed by the assignment)
-const QualificationSchema = new mongoose.Schema({
-    title: {
-        type: String,
-        trim: true,
-        required: 'Title is required',
-    },
-    firstname: {
-        type: String,
-        trim: true,
-        required: 'First name is required',
-    },
-    lastname: {
-        type: String,
-        trim: true,
-        required: 'Last name is required',
-    },
-    email: {
-        type: String,
-        trim: true,
-        lowercase: true,
-        match: [/.+@.+\..+/, 'Please enter a valid email address'],
-        required: 'Email is required',
-    },
-    completion: {
-        type: Date,
-        required: 'Completion date is required',
-    },
-    description: {
-        type: String,
-        trim: true,
-        required: 'Description is required',
-    },
-})
+// "qualifications" collection
+const QualificationSchema = {
+    title: { trim: true, required: 'Title is required' },
+    firstname: { trim: true, required: 'First name is required' },
+    lastname: { trim: true, required: 'Last name is required' },
+    email: { trim: true, lowercase: true, match: emailRule, required: 'Email is required' },
+    completion: { type: 'date', required: 'Completion date is required' },
+    description: { trim: true, required: 'Description is required' },
+}
 
-export default mongoose.model('Qualification', QualificationSchema, 'qualifications')
+export default createModel('qualifications', QualificationSchema)

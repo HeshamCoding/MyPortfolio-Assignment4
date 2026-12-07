@@ -1,17 +1,14 @@
-import mongoose from 'mongoose'
 import config from './server/config/config.js'
+import { initStore, describeStore } from './server/db/store.js'
+import { ensureAdmin } from './server/seedAdmin.js'
 import app from './server/express.js'
 
-// Connect to MongoDB. dbName makes sure the database is called "Portfolio".
-mongoose
-    .connect(config.mongoUri, { dbName: 'Portfolio' })
-    .then(() => {
-        console.log('Connected to the database!')
-    })
-    .catch((err) => {
-        console.error('Unable to connect to the database:', err.message)
-        process.exit(1)
-    })
+// Load the demo database (JSON file instead of MongoDB, as approved for Assignment 4)
+initStore(config.dataFile)
+console.log(`Database ready (${describeStore()}).`)
+
+// Create/refresh the admin account from .env, then start listening
+await ensureAdmin()
 
 app.listen(config.port, () => {
     console.info(`Server started on port ${config.port}.`)

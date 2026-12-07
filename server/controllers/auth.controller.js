@@ -11,11 +11,10 @@ const signin = async (req, res) => {
             return res.status(400).json({ error: 'Email and password are required' })
         }
 
-        // Password is hidden by default, so ask for it explicitly here
-        const user = await User.findOne({ email: String(email).toLowerCase() }).select('+password')
+        const user = User.findByEmail(email)
 
         // Same message for "no user" and "wrong password" so attackers can't tell which
-        if (!user || !(await user.authenticate(password))) {
+        if (!user || !(await User.authenticate(user, password))) {
             return res.status(401).json({ error: "Email and password don't match" })
         }
 
@@ -62,10 +61,10 @@ const requireSignin = expressjwt({
 })
 
 // Helper: does the signed-in user have the "admin" role?
-// We check the database (not just the token) so a role change takes effect right away.
+// We check the stored user (not just the token) so a role change takes effect right away.
 const isAdminUser = async (req) => {
     if (!req.auth) return false
-    const user = await User.findById(req.auth._id)
+    const user = User.findById(req.auth._id)
     return Boolean(user && user.role === 'admin')
 }
 

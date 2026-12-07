@@ -19,6 +19,6 @@ router
     .delete(authCtrl.requireSignin, authCtrl.requireAdmin, contactCtrl.remove)
 
 // Load the contact whenever :contactId is in the URL
-router.param('contactId', contactCtrl.contactByID)
+router.param('contactId', contactCtrl.byID)
 
 export default router

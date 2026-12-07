@@ -1,4 +1,5 @@
-import profileImage from '../assets/profile.jpg'
+// Resized WebP version of profile.jpg (much smaller, same look)
+import profileImage from '../assets/profile.webp'
 
 function About() {
     return (
@@ -11,6 +12,10 @@ function About() {
                             src={profileImage}
                             alt="Hesham Aryan"
                             className="profile-image"
+                            width="700"
+                            height="1244"
+                            fetchPriority="high"
+                            decoding="async"
                         />
                     </div>
                 </div>

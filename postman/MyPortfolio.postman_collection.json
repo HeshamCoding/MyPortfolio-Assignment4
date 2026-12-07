@@ -2,7 +2,7 @@
   "info": {
     "name": "COMP229 Assignment 2 - MyPortfolio API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "First run 'npm run seed:admin' so the admin exists in MongoDB. Then run auth > Sign in: the token is saved automatically. IDs are saved automatically after each 'Add new' request."
+    "description": "Start the server (the admin from .env is created automatically). Then run auth > Sign in: the token is saved automatically. IDs are saved automatically after each 'Add new' request."
   },
   "variable": [
     {

@@ -19,6 +19,6 @@ router
     .delete(authCtrl.requireSignin, authCtrl.requireAdmin, projectCtrl.remove)
 
 // Load the project whenever :projectId is in the URL
-router.param('projectId', projectCtrl.projectByID)
+router.param('projectId', projectCtrl.byID)
 
 export default router

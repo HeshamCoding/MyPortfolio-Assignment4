@@ -26,7 +26,7 @@ function Contact() {
         }))
     }
 
-    // Saves the message in MongoDB (POST /api/contacts)
+    // Saves the message in the database (POST /api/contacts)
     const handleSubmit = async (event) => {
         event.preventDefault()
         setStatus('sending')

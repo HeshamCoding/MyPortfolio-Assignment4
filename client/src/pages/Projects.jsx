@@ -43,7 +43,7 @@ const featuredProjects = [
 function Projects() {
     const { isAdmin, token } = useAuth()
 
-    // Projects stored in MongoDB
+    // Projects stored in the database (via the API)
     const { items, loading, error, create, update, remove, removeAll } = useCrudList(
         projectApi,
         'project',

@@ -1,41 +1,34 @@
-// Creates (or updates) the ADMIN account directly in MongoDB.
-// Run from the project root:  npm run seed:admin
-// The admin's name, email and password come from your .env file (never hardcode passwords in code).
+// Makes sure the ADMIN account exists, using ADMIN_NAME / ADMIN_EMAIL / ADMIN_PASSWORD from .env.
+// This runs automatically every time the server starts (see server.js),
+// so the admin can always sign in, even on a fresh deployment.
+// You can also run it by itself:  npm run seed:admin
 
-import mongoose from 'mongoose'
+import { fileURLToPath } from 'url'
 import config from './config/config.js'
+import { initStore } from './db/store.js'
 import User from './models/user.model.js'
 
-const name = process.env.ADMIN_NAME || 'Admin'
-const email = (process.env.ADMIN_EMAIL || '').toLowerCase()
-const password = process.env.ADMIN_PASSWORD
-
-if (!email || !password) {
-    console.error('Set ADMIN_EMAIL and ADMIN_PASSWORD in your .env file first.')
-    process.exit(1)
-}
-
-try {
-    await mongoose.connect(config.mongoUri, { dbName: 'Portfolio' })
-
-    let admin = await User.findOne({ email })
-    if (admin) {
-        console.log(`Found existing account ${email} - making it admin and resetting its password.`)
-    } else {
-        admin = new User({ email })
-        console.log(`Creating admin account ${email}.`)
+export async function ensureAdmin() {
+    const { name, email, password } = config.admin
+    if (!email || !password) {
+        console.warn('ADMIN_EMAIL / ADMIN_PASSWORD not set, so no admin account was created.')
+        return null
     }
 
-    admin.name = name
-    admin.password = password // hashed by the model before saving
-    admin.role = 'admin'
-    admin.updated = Date.now()
-    await admin.save()
+    const existing = User.findByEmail(email)
+    const admin = existing
+        ? await User.update(existing._id, { name, password, role: 'admin' })
+        : await User.create({ name, email, password }, 'admin')
 
-    console.log('Admin account is ready. Sign in with ADMIN_EMAIL / ADMIN_PASSWORD.')
-} catch (err) {
-    console.error('Could not create admin:', err.message)
-    process.exitCode = 1
-} finally {
-    await mongoose.disconnect()
+    console.log(`Admin account ready: ${admin.email}`)
+    return admin
+}
+
+// When run directly with "node server/seedAdmin.js"
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+    initStore(config.dataFile)
+    ensureAdmin().catch((err) => {
+        console.error('Could not create admin:', err.message)
+        process.exitCode = 1
+    })
 }
